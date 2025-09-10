@@ -1,0 +1,112 @@
+{% extends 'customers/base.html' %}
+
+{% block title %}Delete {{ customer.name }} - Sand & Stone Transport{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Confirm Customer Deletion
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Warning!</strong> This action will permanently remove this customer from the system.
+                </div>
+
+                <h5 class="mb-3">Customer to be deleted:</h5>
+                
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-4"><strong>Name:</strong></div>
+                            <div class="col-sm-8">{{ customer.name }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4"><strong>Phone:</strong></div>
+                            <div class="col-sm-8">{{ customer.phone }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4"><strong>Email:</strong></div>
+                            <div class="col-sm-8">
+                                {% if customer.email %}{{ customer.email }}{% else %}Not provided{% endif %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4"><strong>Address:</strong></div>
+                            <div class="col-sm-8">{{ customer.address }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4"><strong>Registered:</strong></div>
+                            <div class="col-sm-8">{{ customer.created_at|date:"F d, Y" }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h6 class="text-muted">What happens when you delete this customer:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-muted"></i>
+                            Customer will be marked as inactive (soft delete)
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-muted"></i>
+                            Customer won't appear in active customer lists
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-info-circle text-info"></i>
+                            Order history will be preserved for records
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-undo text-success"></i>
+                            Customer can be reactivated by admin if needed
+                        </li>
+                    </ul>
+                </div>
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger" id="deleteBtn">
+                            <i class="fas fa-trash"></i> Yes, Delete Customer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="card mt-3">
+            <div class="card-body text-center">
+                <small class="text-muted">
+                    <i class="fas fa-info-circle"></i>
+                    This is a soft delete. Data is preserved for business records and can be recovered if needed.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+// Add confirmation and loading state
+document.getElementById('deleteBtn').addEventListener('click', function(e) {
+    if (!confirm('Are you absolutely sure you want to delete this customer? This action cannot be easily undone.')) {
+        e.preventDefault();
+        return false;
+    }
+    
+    // Change button text and disable it
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+    this.disabled = true;
+});
+</script>
+{% endblock %}
+{% endblock %}
