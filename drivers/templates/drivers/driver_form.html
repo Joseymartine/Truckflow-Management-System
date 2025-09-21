@@ -1,0 +1,31 @@
+{% extends "customers/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if driver %}Edit Driver: {{ driver.name }}{% else %}New Driver{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="mb-4">{% if driver %}Edit Driver: {{ driver.name }}{% else %}New Driver{% endif %}</h1>
+
+            <form method="post" class="card">
+                {% csrf_token %}
+                <div class="card-body">
+                    {{ form|crispy }}
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 
+                            {% if driver %}Update{% else %}Register{% endif %} Driver
+                        </button>
+                        <a href="{% url 'drivers:driver_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

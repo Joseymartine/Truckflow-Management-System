@@ -1,0 +1,118 @@
+{% extends "customers/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Lorries List{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Lorries</h1>
+        <a href="{% url 'lorries:lorry_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Lorry
+        </a>
+    </div>
+
+    <!-- Search Form -->
+    <form method="get" class="mb-4">
+        <div class="input-group">
+            <input type="text" name="search" class="form-control" placeholder="Search lorries..." value="{{ search_query }}">
+            <div class="input-group-append">
+                <button type="submit" class="btn btn-outline-secondary">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Lorries Table -->
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Plate Number</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                    <th>Current Driver</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lorry in lorries %}
+                <tr>
+                    <td>{{ lorry.plate_number }}</td>
+                    <td>{{ lorry.capacity }} tons</td>
+                    <td>
+                        <span class="badge 
+                            {% if lorry.status == 'available' %}badge-success
+                            {% elif lorry.status == 'in_transit' %}badge-info
+                            {% elif lorry.status == 'maintenance' %}badge-warning
+                            {% else %}badge-secondary{% endif %}">
+                            {{ lorry.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% with driver=lorry.get_current_driver %}
+                            {% if driver %}
+                                <a href="{% url 'drivers:driver_detail' driver.pk %}">
+                                    {{ driver.name }}
+                                </a>
+                            {% else %}
+                                <span class="text-muted">None</span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td>
+                        <a href="{% url 'lorries:lorry_detail' lorry.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{% url 'lorries:lorry_edit' lorry.pk %}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'lorries:lorry_delete' lorry.pk %}" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No lorries found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if lorries.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if lorries.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ lorries.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Previous</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Previous</span>
+            </li>
+            {% endif %}
+
+            {% for num in lorries.paginator.page_range %}
+            <li class="page-item {% if lorries.number == num %}active{% endif %}">
+                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
+            </li>
+            {% endfor %}
+
+            {% if lorries.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ lorries.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Next</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Next</span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

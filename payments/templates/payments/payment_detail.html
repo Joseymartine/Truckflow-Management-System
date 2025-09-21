@@ -1,0 +1,95 @@
+{% extends "customers/base.html" %}
+
+{% block title %}Payment Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="mb-0">Payment Details</h2>
+                    <div>
+                        {% if payment.status != 'confirmed' %}
+                            <a href="{% url 'payments:payment_edit' payment.pk %}" class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{% url 'payments:payment_delete' payment.pk %}" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Payment Information</h5>
+                            <p><strong>Amount:</strong> ${{ payment.amount|floatformat:2 }}</p>
+                            <p><strong>Method:</strong> {{ payment.get_payment_method_display }}</p>
+                            <p><strong>Reference Number:</strong> {{ payment.reference_number|default:"Not provided" }}</p>
+                            <p>
+                                <strong>Status:</strong>
+                                <span class="badge 
+                                    {% if payment.status == 'confirmed' %}badge-success
+                                    {% elif payment.status == 'pending' %}badge-warning
+                                    {% elif payment.status == 'failed' %}badge-danger
+                                    {% else %}badge-secondary{% endif %}">
+                                    {{ payment.get_status_display }}
+                                </span>
+                            </p>
+                            <p><strong>Payment Date:</strong> {{ payment.payment_date|date:"M d, Y H:i" }}</p>
+                            {% if payment.confirmed_at %}
+                                <p><strong>Confirmed At:</strong> {{ payment.confirmed_at|date:"M d, Y H:i" }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Order Information</h5>
+                            <p>
+                                <strong>Order:</strong>
+                                <a href="{% url 'orders:order_detail' payment.order.pk %}">
+                                    #{{ payment.order.id }}
+                                </a>
+                            </p>
+                            <p><strong>Customer:</strong> {{ payment.order.customer.name }}</p>
+                            <p><strong>Order Total:</strong> ${{ payment.order.total_price|floatformat:2 }}</p>
+                            <p><strong>Total Paid:</strong> ${{ payment_status.total_paid|floatformat:2 }}</p>
+                            <p><strong>Remaining:</strong> ${{ payment_status.remaining|floatformat:2 }}</p>
+                        </div>
+                    </div>
+
+                    {% if payment.notes %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>Payment Notes</h5>
+                            <p>{{ payment.notes }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Quick Actions</h4>
+                </div>
+                <div class="card-body">
+                    {% if payment.status == 'pending' %}
+                        <form method="post" action="{% url 'payments:payment_edit' payment.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="confirmed">
+                            <button type="submit" class="btn btn-success btn-block mb-2">
+                                <i class="fas fa-check"></i> Confirm Payment
+                            </button>
+                        </form>
+                    {% endif %}
+                    <a href="{% url 'orders:order_detail' payment.order.pk %}" class="btn btn-info btn-block">
+                        <i class="fas fa-eye"></i> View Order Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

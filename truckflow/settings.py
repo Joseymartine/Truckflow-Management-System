@@ -37,9 +37,21 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'customers',
-
+    # Custom apps
+    'accounts.apps.AccountsConfig',
+    'customers.apps.CustomersConfig',
+    'drivers.apps.DriversConfig',
+    'lorries.apps.LorriesConfig',
+    'orders.apps.OrdersConfig',
+    'payments.apps.PaymentsConfig',
+    # Third-party apps
+    'crispy_forms',
+    'crispy_bootstrap4',
 ]
+
+# Crispy Forms settings
+CRISPY_TEMPLATE_PACK = 'bootstrap4'
+CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap4"
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -123,3 +135,8 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Login/Logout Settings
+LOGIN_REDIRECT_URL = 'customer_list'
+LOGOUT_REDIRECT_URL = 'login'
+LOGIN_URL = 'login'

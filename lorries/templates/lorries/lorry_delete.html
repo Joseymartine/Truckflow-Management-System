@@ -1,0 +1,43 @@
+{% extends "customers/base.html" %}
+
+{% block title %}Delete Lorry: {{ lorry.plate_number }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h2 class="text-danger mb-4">Delete Lorry</h2>
+                    <p class="lead">Are you sure you want to delete this lorry?</p>
+                    
+                    <div class="alert alert-warning">
+                        <strong>Warning:</strong> This action cannot be undone.
+                    </div>
+
+                    <div class="mb-4">
+                        <p><strong>Plate Number:</strong> {{ lorry.plate_number }}</p>
+                        <p><strong>Capacity:</strong> {{ lorry.capacity }} tons</p>
+                        <p><strong>Status:</strong> {{ lorry.get_status_display }}</p>
+                        {% with driver=lorry.get_current_driver %}
+                            {% if driver %}
+                                <p><strong>Current Driver:</strong> {{ driver.name }}</p>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Confirm Delete
+                        </button>
+                        <a href="{% url 'lorries:lorry_detail' lorry.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

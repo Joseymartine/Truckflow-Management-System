@@ -1,0 +1,136 @@
+{% extends "customers/base.html" %}
+
+{% block title %}Lorry: {{ lorry.plate_number }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="mb-0">Lorry Details</h2>
+                    <div>
+                        <a href="{% url 'lorries:lorry_edit' lorry.pk %}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'lorries:lorry_delete' lorry.pk %}" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Lorry Information</h5>
+                            <p><strong>Plate Number:</strong> {{ lorry.plate_number }}</p>
+                            <p><strong>Capacity:</strong> {{ lorry.capacity }} tons</p>
+                            <p>
+                                <strong>Status:</strong> 
+                                <span class="badge 
+                                    {% if lorry.status == 'available' %}badge-success
+                                    {% elif lorry.status == 'in_transit' %}badge-info
+                                    {% elif lorry.status == 'maintenance' %}badge-warning
+                                    {% else %}badge-secondary{% endif %}">
+                                    {{ lorry.get_status_display }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Driver Information</h5>
+                            {% with driver=lorry.get_current_driver %}
+                                {% if driver %}
+                                    <p><strong>Current Driver:</strong> 
+                                        <a href="{% url 'drivers:driver_detail' driver.pk %}">
+                                            {{ driver.name }}
+                                        </a>
+                                    </p>
+                                    <p><strong>Driver Phone:</strong> {{ driver.phone }}</p>
+                                    <p><strong>Driver Status:</strong> {{ driver.get_status_display }}</p>
+                                {% else %}
+                                    <p class="text-muted">No driver currently assigned</p>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+
+                    {% if lorry.notes %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>Maintenance Notes</h5>
+                            <p>{{ lorry.notes }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <hr>
+                    <h5>Recent Orders</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Driver</th>
+                                    <th>Material</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'orders:order_detail' order.pk %}">
+                                            #{{ order.id }}
+                                        </a>
+                                    </td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>{{ order.driver.name }}</td>
+                                    <td>{{ order.get_material_type_display }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if order.status == 'delivered' %}badge-success
+                                            {% elif order.status == 'cancelled' %}badge-danger
+                                            {% elif order.status == 'in_transit' %}badge-info
+                                            {% else %}badge-warning{% endif %}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center">No orders found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Quick Actions</h4>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'orders:order_create' %}?lorry={{ lorry.id }}" class="btn btn-primary btn-block mb-2">
+                        <i class="fas fa-plus"></i> Create New Order
+                    </a>
+                    {% if lorry.status == 'available' %}
+                        <a href="{% url 'lorries:lorry_edit' lorry.pk %}?status=maintenance" class="btn btn-warning btn-block">
+                            <i class="fas fa-tools"></i> Set Under Maintenance
+                        </a>
+                    {% elif lorry.status == 'maintenance' %}
+                        <a href="{% url 'lorries:lorry_edit' lorry.pk %}?status=available" class="btn btn-success btn-block">
+                            <i class="fas fa-check"></i> Set Available
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

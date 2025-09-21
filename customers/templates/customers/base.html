@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Sand & Stone Transport Management{% endblock %}</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Add Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         .navbar-brand {
             font-weight: bold;
@@ -66,6 +68,25 @@
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <span class="nav-link text-light">Welcome, {{ user.username }}</span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'register' %}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
         </div>
     </nav>
 
@@ -87,23 +108,27 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" style="opacity: 0.5;">
-                                <i class="fas fa-truck-loading"></i> Orders (Coming Soon)
+                            <a class="nav-link {% if request.resolver_match.namespace == 'orders' %}active{% endif %}" 
+                               href="{% url 'orders:order_list' %}">
+                                <i class="fas fa-truck-loading"></i> Orders
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" style="opacity: 0.5;">
-                                <i class="fas fa-truck"></i> Lorries (Coming Soon)
+                            <a class="nav-link {% if request.resolver_match.namespace == 'lorries' %}active{% endif %}" 
+                               href="{% url 'lorries:lorry_list' %}">
+                                <i class="fas fa-truck"></i> Lorries
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" style="opacity: 0.5;">
-                                <i class="fas fa-user-tie"></i> Drivers (Coming Soon)
+                            <a class="nav-link {% if request.resolver_match.namespace == 'drivers' %}active{% endif %}" 
+                               href="{% url 'drivers:driver_list' %}">
+                                <i class="fas fa-id-card"></i> Drivers
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#" style="opacity: 0.5;">
-                                <i class="fas fa-money-bill-wave"></i> Payments (Coming Soon)
+                            <a class="nav-link {% if request.resolver_match.namespace == 'payments' %}active{% endif %}" 
+                               href="{% url 'payments:payment_list' %}">
+                                <i class="fas fa-money-bill-wave"></i> Payments
                             </a>
                         </li>
                     </ul>
@@ -127,7 +152,25 @@
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery first, then Bootstrap Bundle with Popper -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
     {% block extra_js %}{% endblock %}
+
+    <script>
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+
+        // Auto-hide alerts after 5 seconds
+        window.setTimeout(function() {
+            $(".alert").fadeTo(500, 0).slideUp(500, function(){
+                $(this).remove(); 
+            });
+        }, 5000);
+    </script>
 </body>
 </html>

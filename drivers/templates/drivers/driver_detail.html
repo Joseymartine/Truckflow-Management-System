@@ -1,0 +1,134 @@
+{% extends "customers/base.html" %}
+
+{% block title %}Driver: {{ driver.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="mb-0">Driver Details</h2>
+                    <div>
+                        <a href="{% url 'drivers:driver_edit' driver.pk %}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'drivers:driver_delete' driver.pk %}" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Personal Information</h5>
+                            <p><strong>Name:</strong> {{ driver.name }}</p>
+                            <p><strong>License Number:</strong> {{ driver.license_number }}</p>
+                            <p><strong>Phone:</strong> {{ driver.phone }}</p>
+                            <p><strong>Address:</strong> {{ driver.address }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Status Information</h5>
+                            <p>
+                                <strong>Status:</strong> 
+                                <span class="badge 
+                                    {% if driver.status == 'available' %}badge-success
+                                    {% elif driver.status == 'on_duty' %}badge-info
+                                    {% elif driver.status == 'off_duty' %}badge-warning
+                                    {% else %}badge-secondary{% endif %}">
+                                    {{ driver.get_status_display }}
+                                </span>
+                            </p>
+                            <p>
+                                <strong>Assigned Lorry:</strong>
+                                {% if driver.assigned_lorry %}
+                                    <a href="{% url 'lorries:lorry_detail' driver.assigned_lorry.pk %}">
+                                        {{ driver.assigned_lorry.plate_number }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">None</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>Completed Deliveries:</strong> {{ driver.get_completed_deliveries }}</p>
+                        </div>
+                    </div>
+
+                    {% if driver.notes %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>Notes</h5>
+                            <p>{{ driver.notes }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <hr>
+                    <h5>Recent Orders</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Material</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'orders:order_detail' order.pk %}">
+                                            #{{ order.id }}
+                                        </a>
+                                    </td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>{{ order.get_material_type_display }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if order.status == 'delivered' %}badge-success
+                                            {% elif order.status == 'cancelled' %}badge-danger
+                                            {% elif order.status == 'in_transit' %}badge-info
+                                            {% else %}badge-warning{% endif %}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center">No orders found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Quick Actions</h4>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'orders:order_create' %}?driver={{ driver.id }}" class="btn btn-primary btn-block mb-2">
+                        <i class="fas fa-plus"></i> Create New Order
+                    </a>
+                    {% if driver.status == 'available' %}
+                        <a href="{% url 'drivers:driver_edit' driver.pk %}?status=on_duty" class="btn btn-info btn-block">
+                            <i class="fas fa-truck"></i> Set On Duty
+                        </a>
+                    {% elif driver.status == 'on_duty' %}
+                        <a href="{% url 'drivers:driver_edit' driver.pk %}?status=off_duty" class="btn btn-warning btn-block">
+                            <i class="fas fa-pause"></i> Set Off Duty
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

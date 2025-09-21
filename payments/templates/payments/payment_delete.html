@@ -1,0 +1,41 @@
+{% extends "customers/base.html" %}
+
+{% block title %}Delete Payment{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h2 class="text-danger mb-4">Delete Payment</h2>
+                    <p class="lead">Are you sure you want to delete this payment?</p>
+                    
+                    <div class="alert alert-warning">
+                        <strong>Warning:</strong> This action cannot be undone.
+                    </div>
+
+                    <div class="mb-4">
+                        <p><strong>Amount:</strong> ${{ payment.amount|floatformat:2 }}</p>
+                        <p><strong>Order:</strong> #{{ payment.order.id }}</p>
+                        <p><strong>Customer:</strong> {{ payment.order.customer.name }}</p>
+                        <p><strong>Payment Method:</strong> {{ payment.get_payment_method_display }}</p>
+                        <p><strong>Status:</strong> {{ payment.get_status_display }}</p>
+                        <p><strong>Payment Date:</strong> {{ payment.payment_date|date:"M d, Y" }}</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Confirm Delete
+                        </button>
+                        <a href="{% url 'payments:payment_detail' payment.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

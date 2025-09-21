@@ -1,0 +1,116 @@
+{% extends "customers/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Drivers List{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Drivers</h1>
+        <a href="{% url 'drivers:driver_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Driver
+        </a>
+    </div>
+
+    <!-- Search Form -->
+    <form method="get" class="mb-4">
+        <div class="input-group">
+            <input type="text" name="search" class="form-control" placeholder="Search drivers..." value="{{ search_query }}">
+            <div class="input-group-append">
+                <button type="submit" class="btn btn-outline-secondary">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Drivers Table -->
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>License Number</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Assigned Lorry</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for driver in drivers %}
+                <tr>
+                    <td>{{ driver.name }}</td>
+                    <td>{{ driver.license_number }}</td>
+                    <td>{{ driver.phone }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if driver.status == 'available' %}badge-success
+                            {% elif driver.status == 'on_duty' %}badge-info
+                            {% elif driver.status == 'off_duty' %}badge-warning
+                            {% else %}badge-secondary{% endif %}">
+                            {{ driver.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if driver.assigned_lorry %}
+                            {{ driver.assigned_lorry.plate_number }}
+                        {% else %}
+                            <span class="text-muted">None</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'drivers:driver_detail' driver.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{% url 'drivers:driver_edit' driver.pk %}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'drivers:driver_delete' driver.pk %}" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No drivers found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if drivers.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if drivers.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ drivers.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Previous</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Previous</span>
+            </li>
+            {% endif %}
+
+            {% for num in drivers.paginator.page_range %}
+            <li class="page-item {% if drivers.number == num %}active{% endif %}">
+                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
+            </li>
+            {% endfor %}
+
+            {% if drivers.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ drivers.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Next</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Next</span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

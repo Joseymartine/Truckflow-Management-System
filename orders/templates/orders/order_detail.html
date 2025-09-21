@@ -1,0 +1,112 @@
+{% extends "customers/base.html" %}
+
+{% block title %}Order #{{ order.id }} Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="mb-0">Order #{{ order.id }}</h2>
+                    <div>
+                        <a href="{% url 'orders:order_edit' order.pk %}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'orders:order_delete' order.pk %}" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Customer Information</h5>
+                            <p><strong>Name:</strong> {{ order.customer.name }}</p>
+                            <p><strong>Phone:</strong> {{ order.customer.phone }}</p>
+                            <p><strong>Email:</strong> {{ order.customer.email|default:"Not provided" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Order Details</h5>
+                            <p><strong>Material:</strong> {{ order.get_material_type_display }}</p>
+                            <p><strong>Quantity:</strong> {{ order.quantity }} tons</p>
+                            <p><strong>Unit Price:</strong> ${{ order.unit_price }}</p>
+                            <p><strong>Total Price:</strong> ${{ order.total_price }}</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Delivery Information</h5>
+                            <p><strong>Status:</strong> 
+                                <span class="badge 
+                                    {% if order.status == 'delivered' %}badge-success
+                                    {% elif order.status == 'cancelled' %}badge-danger
+                                    {% elif order.status == 'in_transit' %}badge-info
+                                    {% else %}badge-warning{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </p>
+                            <p><strong>Address:</strong> {{ order.delivery_address }}</p>
+                            <p><strong>Delivery Date:</strong> {{ order.delivery_date|default:"Not scheduled" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Transport Details</h5>
+                            <p><strong>Lorry:</strong> {{ order.lorry.plate_number }}</p>
+                            <p><strong>Driver:</strong> {{ order.driver.name }}</p>
+                            <p><strong>Driver Phone:</strong> {{ order.driver.phone }}</p>
+                        </div>
+                    </div>
+                    {% if order.notes %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>Notes</h5>
+                            <p>{{ order.notes }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Payments</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                                <td>${{ payment.amount }}</td>
+                                <td>
+                                    <span class="badge {% if payment.status == 'confirmed' %}badge-success{% else %}badge-warning{% endif %}">
+                                        {{ payment.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center">No payments recorded</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <a href="{% url 'payments:payment_create' %}?order={{ order.id }}" class="btn btn-primary btn-block">
+                        <i class="fas fa-plus"></i> Add Payment
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

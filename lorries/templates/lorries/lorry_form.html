@@ -1,0 +1,31 @@
+{% extends "customers/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if lorry %}Edit Lorry: {{ lorry.plate_number }}{% else %}New Lorry{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="mb-4">{% if lorry %}Edit Lorry: {{ lorry.plate_number }}{% else %}New Lorry{% endif %}</h1>
+
+            <form method="post" class="card">
+                {% csrf_token %}
+                <div class="card-body">
+                    {{ form|crispy }}
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 
+                            {% if lorry %}Update{% else %}Register{% endif %} Lorry
+                        </button>
+                        <a href="{% url 'lorries:lorry_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

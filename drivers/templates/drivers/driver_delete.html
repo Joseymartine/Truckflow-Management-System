@@ -1,0 +1,41 @@
+{% extends "customers/base.html" %}
+
+{% block title %}Delete Driver: {{ driver.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h2 class="text-danger mb-4">Delete Driver</h2>
+                    <p class="lead">Are you sure you want to delete this driver?</p>
+                    
+                    <div class="alert alert-warning">
+                        <strong>Warning:</strong> This action cannot be undone.
+                    </div>
+
+                    <div class="mb-4">
+                        <p><strong>Name:</strong> {{ driver.name }}</p>
+                        <p><strong>License Number:</strong> {{ driver.license_number }}</p>
+                        <p><strong>Status:</strong> {{ driver.get_status_display }}</p>
+                        {% if driver.assigned_lorry %}
+                        <p><strong>Assigned Lorry:</strong> {{ driver.assigned_lorry.plate_number }}</p>
+                        {% endif %}
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Confirm Delete
+                        </button>
+                        <a href="{% url 'drivers:driver_detail' driver.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
